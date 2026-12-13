@@ -50,7 +50,9 @@ From the `ns-3-dev` directory, configure and build:
 ./ns3 run --enable-sudo "elora-jamming-example --targets='88 88' --jammers=1 --devices=100"
 ```
 
-The example sets up a legitimate gateway forwarding to The Things Stack (it works unchanged against ChirpStack by pointing `--apiAddr`/`--apiPort` at a ChirpStack instance) plus one or more jammer gateways. Provide the server API token via `--token` or the `THE_THINGS_STACK_API_TOKEN_FILE` environment variable. Emulation examples open a TAP device, hence `--enable-sudo`.
+The example sets up a legitimate gateway forwarding to The Things Stack, plus one or more jammer gateways. Provide the server API token via `--token` or the `THE_THINGS_STACK_API_TOKEN_FILE` environment variable. Emulation examples open a TAP device, hence `--enable-sudo`.
+
+To run against **ChirpStack** instead, switch the registration from `TheThingsStackHelper` to `ChirpStackHelper` (as in `elora-cs-example`) — the two servers have different registration APIs, so repointing `--apiAddr`/`--apiPort` alone is not enough.
 
 ## Citation
 

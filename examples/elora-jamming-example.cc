@@ -10,10 +10,13 @@
  *   Selective Downlink Jamming on LoRaWAN Performance," 2026 24th IEEE
  *   International Symposium on Network Computing and Applications (NCA).
  *
- * A legitimate gateway forwards real-time traffic to a network server (set up
- * for The Things Stack below; it works unchanged against ChirpStack by pointing
- * the API/port at a ChirpStack instance). Alongside it, one or more jammer
- * ("rogue") gateways run the AtkForwarder application: they overhear uplinks and,
+ * A legitimate gateway forwards real-time traffic to a network server. This
+ * example targets The Things Stack via TheThingsStackHelper; to run it against
+ * ChirpStack, switch the registration to ChirpStackHelper (see
+ * elora-cs-example) -- repointing the API address/port alone is not enough, as
+ * the two servers have different registration APIs. Alongside the legitimate
+ * gateway, one or more jammer ("rogue") gateways run the AtkForwarder
+ * application: they overhear uplinks and,
  * for devices whose address matches the configured target prefixes, transmit in
  * the victim's RX1/RX2 windows to destroy the legitimate downlink.
  *
