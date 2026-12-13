@@ -303,7 +303,7 @@ TheThingsStackHelper::CreateDevice(Ptr<Node> node)
               "      \"status_count_periodicity\": 0,"
               "      \"status_time_periodicity\": \"0s\","
               "      \"adr\": {"
-              "        \"disabled\": {}"
+              "        \"dynamic\": {}"
               "      }"
               "    },"
               "    \"resets_f_cnt\": true,"

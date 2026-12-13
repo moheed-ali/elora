@@ -24,6 +24,7 @@ endforeach()
 set(elora_examples
     elora-cs-example
     elora-tts-example
+    elora-jamming-example
 )
 
 foreach(

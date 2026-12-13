@@ -1,88 +1,82 @@
-# ELoRa: An end-to-end emulator for LoRaWAN server stacks
+# ELoRa — selective downlink jamming for LoRaWAN
 
->**If you just to try it out, we refer you to a quicker installation running the [emulator image with Docker Compose](https://github.com/nondetalle/elora-docker).**
+This fork of [ELoRa](https://github.com/nondetalle/elora) adds a **selective downlink jamming** model for the ns-3 LoRaWAN emulator, used to study how an attacker that targets downlink frames (ACKs, MAC commands, ADR) degrades LoRaWAN performance.
 
-This is an in-depth traffic emulator for LoRaWAN traffic compatible with both [ChirpStack](https://www.chirpstack.io/ "ChirpStack, open-source LoRaWAN® Network Server") and [The Things Stack](https://www.thethingsindustries.com/docs/, "The Things Stack Documentation"), the most widespread open-source implementation of a real LoRaWAN server stack.
+It accompanies the paper [*Evaluating the Impact of Selective Downlink Jamming on LoRaWAN Performance*](https://doi.org/10.1109/NCA71379.2026.00042) (IEEE NCA 2026). See [Citation](#citation).
 
-This software can be used to simulate in real-time multiple devices and gateways sharing a radio channel with very high flexibility in terms of possible configurations. LoRaWAN traffic is then UDP-encapsulated by gateways and forwarded outside the simulation. If a network server is present, it will think the traffic is coming from a real network. All Class A MAC primitives used in the UE868 region are supported, so **radio transmission parameters of simulated devices are affected by the downlink LoRaWAN traffic of the real server**.
+ELoRa itself is an in-depth, real-time LoRaWAN traffic emulator that forwards UDP-encapsulated traffic to a real [ChirpStack](https://www.chirpstack.io/) or [The Things Stack](https://www.thethingsindustries.com/docs/) server, which sees it as a real network. For the full emulator documentation, see the [upstream repository](https://github.com/nondetalle/elora).
 
-The code is an extension of the ns-3 [LoRaWAN module](https://github.com/signetlabdei/lorawan "LoRaWAN ns-3 module"). In addition to what is provided by the original LoRaWAN module, the following changes/additions were made:
+## The jamming model
 
-* A gateway application implementing the [UDP forwarder protocol](https://github.com/Lora-net/packet_forwarder/blob/master/PROTOCOL.TXT "Semtech packet forwarder implementation") running on real gateways
-* An helper to register devices and gateways in the servers using their REST APIs [[1](https://github.com/chirpstack/chirpstack/tree/master/api/proto/api "ChirpStack REST API definitions in proto files"), [2](https://www.thethingsindustries.com/docs/api/reference/http/, "The THings Stack REST API docs")]
-* Cryptographyc libraries to compute the Meassage Integrity Code (MIC) and encryption of packets for devices to be recognised by the server
-* The `elora-cs-example` and `elora-ttn-example` to show a complete usage of the traffic generator
-* Many improvements and corrections of features of the original module, such that traffic could be transparently be accepted by the server
+A **jammer (rogue) gateway** runs the `AtkForwarder` application and a dedicated `GatewayLorawanMacAttacker` MAC. It overhears uplinks and, for devices whose address matches the configured **target prefixes**, transmits in the victim's RX1 and RX2 windows so the jamming signal collides with the legitimate downlink at the end device. This lets you measure the effect of lost downlinks on reliability, retransmissions, and ADR convergence.
 
-## Prerequisites
+New files:
 
-To use this simulator you need to know the following:
+| File | Role |
+| --- | --- |
+| `model/app/attacker-forwarder.{h,cc}` | `AtkForwarder`: overhears uplinks, schedules jamming in RX1/RX2 |
+| `model/mac/gateway-lorawan-mac-attacker.{h,cc}` | `GatewayLorawanMacAttacker`: jammer MAC, transmits at max power |
+| `helper/attacker-forwarder-helper.{h,cc}` | `AtkForwarderHelper`: installs the jammer on nodes |
+| `examples/elora-jamming-example.cc` | Reproduces the paper's scenario |
 
-* The ChirpStack or The Things Stack server needs to be running somewhere (reachable by the simulation via network)
-* The ChirpStack example (`elora-cs-example`) works as it is with the default configuration of Chirpstark v4.9.0 on `localhost:8080`. It has been tested with the [docker-compose installation](https://www.chirpstack.io/docs/getting-started/docker.html "ChirpStack docs: Quickstart Docker Compose") of the server. To test a distributed version of the setup, the server/port address needs to be changed in `elora-cs-example`, and ChirpStack needs to be set up such that a Gateway Bridge container remains co-located on the same machine of the ELoRa process
-* The Things Stack example (`elora-ttn-example`) works as it is with the default configuration of The Things Stack 3.33.1 on `localhost:8885`. It has been tested with the [docker-compose installation](https://www.thethingsindustries.com/docs/enterprise/docker/ "The Things Stack docs: Docker") of the server. It is a bit more complicated but you can follow an official [video](https://www.thethingsindustries.com/docs/enterprise/docker/configuration/#running-the-things-stack-as-localhost) to reproduce the installation.
-* An authentification token needs to be generated in the correct server (API keys section), and needs to be copy-pasted in `elora-cs-example` or `elora-tts-example`.
+The jammer is configured through the `AtkForwarder` attribute `TargetPrefixes`, a comma-separated list of DevAddr prefixes to jam (e.g. `"88 88,01 00"`).
 
 ## Installation
 
-If not already, install the `libcurl` development library in your linux distribution (`libcurl4-gnutls-dev` on Ubuntu, `curl-dev` on Alpine).
-
-Clone [ns-3](https://www.nsnam.org "ns-3 Website"), clone this repository inside the `contrib` directory, and checkout the right commit with the following all-in-one command:
+Install the `libcurl` development library (`libcurl4-gnutls-dev` on Ubuntu, `curl-dev` on Alpine). Then clone ns-3, clone this repository into `contrib/elora`, and check out the matching ns-3 release (currently **ns-3.49**, see [`NS3-VERSION`](NS3-VERSION)):
 
 ```bash
 git clone https://gitlab.com/nsnam/ns-3-dev.git && cd ns-3-dev &&
-git clone https://github.com/Orange-OpenSource/elora.git contrib/elora &&
+git clone https://github.com/moheed-ali/elora.git contrib/elora &&
 tag=$(< contrib/elora/NS3-VERSION) && tag=${tag#release } && git checkout $tag -b $tag
 ```
 
-Make sure you are in the `ns-3-dev` directory, then configure and build ns-3 with the following all-in-one command:
+From the `ns-3-dev` directory, configure and build:
 
 ```bash
-./ns3 configure -d debug --enable-examples &&
+./ns3 configure -d debug --enable-examples --enable-tests &&
 ./ns3 build
 ```
 
-The `elora` module extends the code of the original `lorawan` ns-3 module, thus the two modules are in conflict if they are built together. If you also have the original `lorawan` module installed (either in the `contrib` or `src` directory), run `./ns3 clean` and add the  `--enable-modules "elora;tap-bridge;csma"` option to the `./ns3 configure` command above to avoid building both.
+`elora` extends the original ns-3 `lorawan` module, so the two conflict if built together. If `lorawan` is also present, run `./ns3 clean` and add `--enable-modules "elora;tap-bridge;csma"` to the configure command.
 
-## Usage examples
+## Running the jamming example
 
-The module includes the following examples:
+```bash
+# List all options
+./ns3 run "elora-jamming-example --help"
 
-* `elora-cs-example`
-* `elora-ttn-example`
+# Run against a server, jamming devices whose DevAddr starts with "88 88"
+./ns3 run --enable-sudo "elora-jamming-example --targets='88 88' --jammers=1 --devices=100"
+```
 
-Examples can be run via the `./ns3 run --enable-sudo "elora-example [options]"` command.
+The example sets up a legitimate gateway forwarding to The Things Stack, plus one or more jammer gateways. Provide the server API token via `--token` or the `THE_THINGS_STACK_API_TOKEN_FILE` environment variable. Emulation examples open a TAP device, hence `--enable-sudo`.
 
-Options can be retrived with `./ns3 run "elora-example --help"`.
+To run against **ChirpStack** instead, switch the registration from `TheThingsStackHelper` to `ChirpStackHelper` (as in `elora-cs-example`) — the two servers have different registration APIs, so repointing `--apiAddr`/`--apiPort` alone is not enough.
 
-## Documentation
+## Citation
 
-For a description of the module, refer to `doc/lorawan.rst` (currently not up to date with all functionalities).
+If you use the jamming model, please cite:
 
-For more information on how to use the underlying LoRaWAN module refer also to the [original ns-3 repository](https://github.com/signetlabdei/lorawan "LoRaWAN ns-3 module").
+> M. A. Kayani, A. Aimi, S. Rovedakis and V. Conan, "Evaluating the Impact of Selective Downlink Jamming on LoRaWAN Performance," *2026 24th IEEE International Symposium on Network Computing and Applications (NCA)*, Syracuse, Italy, 2026, pp. 259-266, doi: [10.1109/NCA71379.2026.00042](https://doi.org/10.1109/NCA71379.2026.00042).
 
-* [ns-3 tutorial](https://www.nsnam.org/docs/tutorial/html "ns-3 Tutorial")
-* [ns-3 manual](https://www.nsnam.org/docs/manual/html "ns-3 Manual")
-* The LoRaWAN specification can be found on the [LoRa Alliance
-  website](http://www.lora-alliance.org)
+```bibtex
+@inproceedings{kayani2026jamming,
+  author    = {Kayani, Moheed Ali and Aimi, Alessandro and Rovedakis, St{\'e}phane and Conan, Vania},
+  title     = {Evaluating the Impact of Selective Downlink Jamming on {LoRaWAN} Performance},
+  booktitle = {2026 24th IEEE International Symposium on Network Computing and Applications (NCA)},
+  address   = {Syracuse, Italy},
+  year      = {2026},
+  pages     = {259--266},
+  doi       = {10.1109/NCA71379.2026.00042}
+}
+```
 
-## Copyright
+This work builds on ELoRa. Related publications:
 
-Code copyright 2022-2023 Orange.
+* A. Aimi, S. Rovedakis, F. Guillemin and S. Secci, "ELoRa: End-to-end Emulation of Massive IoT LoRaWAN Infrastructures," *NOMS 2023 - IEEE/IFIP Network Operations and Management Symposium*, Miami, FL, USA, 2023, pp. 1-3, doi: [10.1109/NOMS56928.2023.10154373](https://doi.org/10.1109/NOMS56928.2023.10154373).
+* C. F. Hernandez, O. Iova and F. Valois, "Downlink Scheduling in LoRaWAN: ChirpStack vs The Things Stack," *2024 IEEE Latin-American Conference on Communications (LATINCOM)*, Medellin, Colombia, 2024, pp. 1-6, doi: [10.1109/LATINCOM62985.2024.10770676](https://doi.org/10.1109/LATINCOM62985.2024.10770676).
 
-## License
+## Credits & license
 
-This software is licensed under the terms of the GNU GPLv2 (the same license
-that is used by ns-3). See the LICENSE.md file for more details.
-
-## Getting help
-
-If you need any help, feel free to open an issue here.
-
-## Publications
-
-A. Aimi, S. Rovedakis, F. Guillemin and S. Secci, "ELoRa: End-to-end Emulation of Massive IoT LoRaWAN Infrastructures," NOMS 2023-2023 IEEE/IFIP Network Operations and Management Symposium, Miami, FL, USA, 2023, pp. 1-3, doi: [10.1109/NOMS56928.2023.10154373](https://doi.org/10.1109/NOMS56928.2023.10154373).
-
-### Contributors
-
-* C. F. Hernandez, O. Iova and F. Valois, "Downlink Scheduling in LoRaWAN: ChirpStack vs The Things Stack," 2024 IEEE Latin-American Conference on Communications (LATINCOM), Medellin, Colombia, 2024, pp. 1-6, doi: [10.1109/LATINCOM62985.2024.10770676](https://doi.org/10.1109/LATINCOM62985.2024.10770676).
+ELoRa was created by Alessandro Aimi at Orange (code copyright 2022-2023 Orange); the selective downlink jamming model is by Moheed Ali Kayani. Licensed under the GNU GPLv2, the same license as ns-3 — see [LICENSE](LICENSE). For help, open an [issue](https://github.com/moheed-ali/elora/issues).
