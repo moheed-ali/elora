@@ -167,6 +167,7 @@ if(${curl_FOUND})
       test/network-status-test-suite.cc
       test/network-scheduler-test-suite.cc
       test/network-server-test-suite.cc
+      test/jamming-test-suite.cc
   )
   target_include_directories(
     elora
