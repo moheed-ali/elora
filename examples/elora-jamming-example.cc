@@ -143,11 +143,11 @@ main(int argc, char* argv[])
         LogComponentEnable("LoraChannel", LOG_LEVEL_DEBUG);
         LogComponentEnable("TheThingsStackHelper", LOG_LEVEL_DEBUG);
         LogComponentEnable("LoraInterferenceHelper", LOG_LEVEL_DEBUG);
-        LogComponentEnable("JitQueue", LOG_LEVEL_DEBUG);
         LogComponentEnable("RecvWindowManager", LOG_LEVEL_DEBUG);
-        /* Monitor state changes of devices */
+        /* Monitor state changes of devices. "EloraJammingExample" also covers
+         * the helper functions defined in utilities.cc (see the
+         * NS_LOG_COMPONENT_DEFINE_EXAMPLE_WITH_UTILITIES macro above). */
         LogComponentEnable("EloraJammingExample", LOG_LEVEL_ALL);
-        LogComponentEnable("Utilities", LOG_LEVEL_ALL);
         LogComponentEnable("PeriodicSender", LOG_LEVEL_ALL);
         /* Formatting */
         LogComponentEnableAll(LOG_PREFIX_FUNC);
