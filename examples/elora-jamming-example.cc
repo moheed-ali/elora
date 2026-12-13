@@ -317,6 +317,14 @@ main(int argc, char* argv[])
         helper.Install(phyHelper, macHelper, endDevices);
     }
 
+    // The jammer forwarder requires a UDP socket factory on its node (same
+    // contract as the legitimate UdpForwarderHelper). The jammer nodes are not
+    // on the CSMA segment, so install the internet stack on them here.
+    {
+        InternetStackHelper internet;
+        internet.Install(atkgateways);
+    }
+
     /*************************
      *  Create Applications  *
      *************************/
