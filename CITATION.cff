@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "If you use the selective downlink jamming model, please cite the paper below."
+title: "ELoRa with selective downlink jamming"
+type: software
+license: GPL-2.0-only
+repository-code: "https://github.com/moheed-ali/elora"
+version: 0.4.0
+authors:
+  - family-names: Kayani
+    given-names: Moheed Ali
+  - family-names: Aimi
+    given-names: Alessandro
+preferred-citation:
+  type: conference-paper
+  title: "Evaluating the Impact of Selective Downlink Jamming on LoRaWAN Performance"
+  authors:
+    - family-names: Kayani
+      given-names: Moheed Ali
+    - family-names: Aimi
+      given-names: Alessandro
+    - family-names: Rovedakis
+      given-names: Stéphane
+    - family-names: Conan
+      given-names: Vania
+  collection-title: "2026 24th IEEE International Symposium on Network Computing and Applications (NCA)"
+  conference:
+    name: "IEEE International Symposium on Network Computing and Applications (NCA)"
+    city: Syracuse
+    country: IT
+  publisher:
+    name: IEEE
+  year: 2026
+  start: 259
+  end: 266
+  doi: "10.1109/NCA71379.2026.00042"
+references:
+  - type: conference-paper
+    title: "ELoRa: End-to-end Emulation of Massive IoT LoRaWAN Infrastructures"
+    authors:
+      - family-names: Aimi
+        given-names: Alessandro
+      - family-names: Rovedakis
+        given-names: Stéphane
+      - family-names: Guillemin
+        given-names: Fabrice
+      - family-names: Secci
+        given-names: Stefano
+    collection-title: "NOMS 2023 - 2023 IEEE/IFIP Network Operations and Management Symposium"
+    year: 2023
+    start: 1
+    end: 3
+    doi: "10.1109/NOMS56928.2023.10154373"
