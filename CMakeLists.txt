@@ -11,12 +11,14 @@ set(source_files
     model/app/server/adr-component.cc
     model/app/forwarder.cc
     model/app/udp-forwarder.cc
+    model/app/attacker-forwarder.cc
     model/app/lora-application.cc
     model/app/one-shot-sender.cc
     model/app/periodic-sender.cc
     model/app/poisson-sender.cc
     model/mac/lorawan-mac.cc
     model/mac/gateway-lorawan-mac.cc
+    model/mac/gateway-lorawan-mac-attacker.cc
     model/mac/base-end-device-lorawan-mac.cc
     model/mac/class-a-end-device-lorawan-mac.cc
     model/mac/recv-window-manager.cc
@@ -50,6 +52,7 @@ set(source_files
     helper/network-server-helper.cc
     helper/forwarder-helper.cc
     helper/udp-forwarder-helper.cc
+    helper/attacker-forwarder-helper.cc
     helper/periodic-sender-helper.cc
     helper/one-shot-sender-helper.cc
     helper/urban-traffic-helper.cc
@@ -79,12 +82,14 @@ set(header_files
     model/app/server/adr-component.h
     model/app/forwarder.h
     model/app/udp-forwarder.h
+    model/app/attacker-forwarder.h
     model/app/lora-application.h
     model/app/one-shot-sender.h
     model/app/periodic-sender.h
     model/app/poisson-sender.h
     model/mac/lorawan-mac.h
     model/mac/gateway-lorawan-mac.h
+    model/mac/gateway-lorawan-mac-attacker.h
     model/mac/base-end-device-lorawan-mac.h
     model/mac/class-a-end-device-lorawan-mac.h
     model/mac/recv-window-manager.h
@@ -118,6 +123,7 @@ set(header_files
     helper/network-server-helper.h
     helper/forwarder-helper.h
     helper/udp-forwarder-helper.h
+    helper/attacker-forwarder-helper.h
     helper/periodic-sender-helper.h
     helper/one-shot-sender-helper.h
     helper/urban-traffic-helper.h
