@@ -8,7 +8,7 @@ ELoRa itself is an in-depth, real-time LoRaWAN traffic emulator that forwards UD
 
 ## The jamming model
 
-A **jammer (rogue) gateway** runs the `AtkForwarder` application and a dedicated `GatewayLorawanMacAttacker` MAC. It overhears uplinks and, for devices whose address matches the configured **target prefixes**, transmits in the victim's RX1 and RX2 windows so the jamming signal collides with the legitimate downlink at the end device. This lets you measure the effect of lost downlinks on reliability, retransmissions, ADR convergence, and energy.
+A **jammer (rogue) gateway** runs the `AtkForwarder` application and a dedicated `GatewayLorawanMacAttacker` MAC. It overhears uplinks and, for devices whose address matches the configured **target prefixes**, transmits in the victim's RX1 and RX2 windows so the jamming signal collides with the legitimate downlink at the end device. This lets you measure the effect of lost downlinks on reliability, retransmissions, and ADR convergence.
 
 New files:
 
